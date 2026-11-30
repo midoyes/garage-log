@@ -159,5 +159,12 @@
   "trend": "down",
   "pct": -0.98,
   "days": 5
+ },
+ {
+  "date": "2026-12-01",
+  "week_start": "2026-12-07",
+  "trend": "down",
+  "pct": -4.28,
+  "days": 1
  }
 ]
