@@ -95,6 +95,13 @@ def safe(label, fn):
         return {}
 
 
+PASS_THROUGH = 0.8  # 經濟部公告附表：以「指標油價×匯率」週均價變動的 80% 計算
+# 調幅作用在「稅前批售價」上（官方附表 92 汽油 11/16 週 25.33 元/公升；之後依各週變動約 25.1），
+# 零售調幅再加 5% 營業稅。這是近似值，實際以中油公告為準。
+PRETAX_92 = 25.1
+TAX = 1.05
+
+
 def week_avg(series: dict, start: date, end: date):
     vals = [v for d, v in series.items() if start <= date.fromisoformat(d) <= end]
     return (sum(vals) / len(vals), len(vals)) if vals else (None, 0)
@@ -124,12 +131,29 @@ def main() -> None:
     pred = None
     if cur and prv and n_prv >= 3:
         pct = (cur / prv - 1) * 100
+        # 理論調幅（元/公升，92 汽油）：週均價變動% × 80% × 稅前批售價 × 1.05。未計政策吸收。
+        # 舊版（0.4.3）用「原油成本/159」算，只抓到一半，已更正。
+        yuan = round(pct / 100 * PASS_THROUGH * PRETAX_92 * TAX, 2)
         trend = "flat" if abs(pct) < 0.5 else ("up" if pct > 0 else "down")
+        # 中油凍漲中：牌價的生效日離預測週已超過 7 天 = 至少連續一週沒調整。
+        # 此時國際油價漲跌只會增減「中油的吸收額」，牌價通常不動（實測：11/9、11/16 兩週指標都跌 6～13%，牌價都沒調整）。
+        frozen_weeks = 0
+        try:
+            cur_eff = json.loads(OIL.read_text(encoding="utf-8"))["current"]["effective"]
+            frozen_weeks = max(0, ((mon + timedelta(days=7)) - date.fromisoformat(cur_eff)).days // 7)
+        except Exception:  # noqa: BLE001
+            pass
+        raw_trend = trend
+        if frozen_weeks >= 1:
+            trend = "no_change"
         pred = {
             "status": "estimate",
             "week_start": (mon + timedelta(days=7)).isoformat(),
             "trend": trend,
             "index_change_pct": round(pct, 2),
+            "est_yuan": yuan,
+            "raw_trend": raw_trend,
+            "frozen_weeks": frozen_weeks,
             "days_known": n_cur,
             "basis": "布蘭特替代杜拜（免費版），未計政策吸收",
             "updated": today.isoformat(),
@@ -145,7 +169,8 @@ def main() -> None:
     log = json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else []
     if pred and not any(e.get("date") == today.isoformat() for e in log):
         log.append({"date": today.isoformat(), "week_start": pred["week_start"],
-                    "trend": pred["trend"], "pct": pred["index_change_pct"], "days": n_cur})
+                    "trend": pred["trend"], "raw_trend": pred["raw_trend"],
+                    "pct": pred["index_change_pct"], "est_yuan": pred["est_yuan"], "days": n_cur})
         LOG.write_text(json.dumps(log[-400:], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

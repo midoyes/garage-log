@@ -41,8 +41,12 @@ class FuelForecast {
     required this.pct,
     required this.weekStart,
     required this.daysKnown,
+    this.estYuan,
   });
-  final String trend; // up / down / flat
+
+  /// 理論調幅（元/公升，負數 = 降價）。未計政策吸收，係數為假設值。
+  final double? estYuan;
+  final String trend; // up / down / flat / no_change（中油凍漲中，預期不調整）
   final double pct;
   final String weekStart; // 預測適用的週一
   final int daysKnown;
@@ -126,7 +130,7 @@ FuelForecast? _parseForecast(Object? p, String? effective) {
   final pct = p['index_change_pct'];
   final ws = p['week_start'];
   if (trend is! String || pct is! num || ws is! String) return null;
-  if (!const {'up', 'down', 'flat'}.contains(trend)) return null;
+  if (!const {'up', 'down', 'flat', 'no_change'}.contains(trend)) return null;
   // 中油已公告該週（或更新）的牌價 → 以官方為準，不再顯示預測
   if (effective != null && effective.compareTo(ws) >= 0) return null;
   return FuelForecast(
@@ -134,6 +138,7 @@ FuelForecast? _parseForecast(Object? p, String? effective) {
     pct: pct.toDouble(),
     weekStart: ws,
     daysKnown: (p['days_known'] is int) ? p['days_known'] as int : 0,
+    estYuan: (p['est_yuan'] is num) ? (p['est_yuan'] as num).toDouble() : null,
   );
 }
 

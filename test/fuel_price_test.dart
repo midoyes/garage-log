@@ -63,6 +63,12 @@ void main() {
     expect(s.forecast!.daysKnown, 3);
     expect(parseOilJson(j('2026-11-09'))!.forecast, isNull);
   });
+  test('oil_price.json：凍漲中的 no_change 預測可解析', () {
+    const j = '{"schema":1,"current":{"effective":"2026-11-02","prices":{"95":32.7}},'
+        '"prediction":{"trend":"no_change","index_change_pct":-5.9,"est_yuan":-0.4,"week_start":"2026-11-16","days_known":5}}';
+    expect(parseOilJson(j)!.forecast!.trend, 'no_change');
+    expect(parseOilJson(j)!.forecast!.estYuan, -0.4);
+  });
   test('oil_price.json：schema 不符或壞資料 → null', () {
     expect(parseOilJson('{"schema":2}'), isNull);
     expect(parseOilJson('oops'), isNull);

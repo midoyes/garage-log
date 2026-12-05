@@ -486,16 +486,23 @@ class _FuelPriceCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '下週趨勢（實驗）：'
-                      '${f.trend == 'up' ? '▲ 偏漲' : f.trend == 'down' ? '▼ 偏跌' : '— 持平'}'
-                      '（國際油價指標 ${f.pct >= 0 ? '+' : ''}${f.pct.toStringAsFixed(1)}%）',
+                      '${f.estYuan == null ? '' : '理論調幅 ${f.estYuan! >= 0 ? '▲ 漲' : '▼ 降'}約 ${f.estYuan!.abs().toStringAsFixed(1)} 元/公升｜'}'
+                      '${f.trend == 'no_change'
+                          ? '下週預期：不調整（中油凍漲中）'
+                          : '下週趨勢（實驗）：'
+                              '${f.trend == 'up' ? '▲ 偏漲' : f.trend == 'down' ? '▼ 偏跌' : '— 持平'}'
+                              '（國際油價指標 ${f.pct >= 0 ? '+' : ''}${f.pct.toStringAsFixed(1)}%）'}',
                       style: theme.textTheme.bodyMedium
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${f.weekStart} 起適用，本週資料已知 ${f.daysKnown}/5 天。'
-                      '估算非官方，未計中油平穩與吸收措施，實際牌價可能不調整；公告後以官方為準。',
+                      f.trend == 'no_change'
+                          ? '${f.weekStart} 起適用。中油與政府正在吸收漲幅，國際油價漲跌通常只會增減吸收額，'
+                              '牌價維持不動，直到吸收額用完；理論調幅是未吸收時的算法（係數為假設值）。國際油價指標 '
+                              '${f.pct >= 0 ? '+' : ''}${f.pct.toStringAsFixed(1)}%。估算非官方，公告後以官方為準。'
+                          : '${f.weekStart} 起適用，本週資料已知 ${f.daysKnown}/5 天。'
+                              '估算非官方，未計中油平穩與吸收措施，實際牌價可能不調整；公告後以官方為準。',
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
