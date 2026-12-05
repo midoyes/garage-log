@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 — 修正 Android 打包失敗
+
+- CI 的 Android 打包在 `image_picker_android:lintVitalAnalyzeRelease` 失敗（AGP 內建 lint 解析套件原始碼時自己崩潰，
+  `NoSuchMethodError: JavaDocParser.parseDataItem`），與 App 程式無關。
+- 打包前由 `tools/apply_branding.py` 在 `android/build.gradle.kts` 關閉 lintVital 檢查；程式碼與功能不變。
+
 ## 0.4.4 — 理論調幅算法更正
 
 - 對照經濟部公告附表發現：調幅是「指標油價×匯率」週均價變動的 **80%**，乘在**稅前批售價**上（不是只乘原油成本）。

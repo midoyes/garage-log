@@ -57,6 +57,41 @@ def android() -> None:
             fail("AndroidManifest.xml 找不到 <application，無法加入網路權限")
         text = text.replace("<application", perm + "\n    <application", 1)
         manifest.write_text(text, encoding="utf-8")
+    # 關閉 release 的 lintVital：AGP 內建 lint 解析 image_picker_android 的 Java 原始碼時自己崩潰
+    # （NoSuchMethodError: JavaDocParser.parseDataItem），與 App 程式無關，卻會讓 assembleRelease 失敗。
+    root_kts = Path("android/build.gradle.kts")
+    root_groovy = Path("android/build.gradle")
+    marker = "// garage_log: disable lintVital"
+    if root_kts.is_file():
+        t = root_kts.read_text(encoding="utf-8")
+        if marker not in t:
+            t += f"""
+{marker}
+subprojects {{
+    tasks.configureEach {{
+        if (name.startsWith("lintVital") || name == "lintAnalyzeRelease") {{
+            enabled = false
+        }}
+    }}
+}}
+"""
+            root_kts.write_text(t, encoding="utf-8")
+    elif root_groovy.is_file():
+        t = root_groovy.read_text(encoding="utf-8")
+        if marker not in t:
+            t += f"""
+{marker}
+subprojects {{
+    tasks.configureEach {{ task ->
+        if (task.name.startsWith("lintVital") || task.name == "lintAnalyzeRelease") {{
+            task.enabled = false
+        }}
+    }}
+}}
+"""
+            root_groovy.write_text(t, encoding="utf-8")
+    else:
+        warn("找不到 android/build.gradle(.kts)，無法關閉 lintVital")
     print("Android 圖示與名稱已套用")
 
 
