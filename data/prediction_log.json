@@ -297,5 +297,14 @@
   "pct": -3.25,
   "est_yuan": -0.68,
   "days": 4
+ },
+ {
+  "date": "2026-12-19",
+  "week_start": "2026-12-21",
+  "trend": "no_change",
+  "raw_trend": "down",
+  "pct": -2.73,
+  "est_yuan": -0.57,
+  "days": 5
  }
 ]
