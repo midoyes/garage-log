@@ -23,5 +23,16 @@
       }
     }
   ],
-  "prediction": null
+  "prediction": {
+    "status": "estimate",
+    "week_start": "2026-12-28",
+    "trend": "no_change",
+    "index_change_pct": 1.98,
+    "est_yuan": 0.42,
+    "raw_trend": "up",
+    "frozen_weeks": 8,
+    "days_known": 1,
+    "basis": "布蘭特替代杜拜（免費版），未計政策吸收",
+    "updated": "2026-12-21"
+  }
 }
