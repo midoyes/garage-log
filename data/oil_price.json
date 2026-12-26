@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "source": "台灣中油 ListPriceWebService",
   "current": {
     "effective": "2026-11-02",
@@ -33,6 +33,6 @@
     "frozen_weeks": 8,
     "days_known": 4,
     "basis": "布蘭特替代杜拜（免費版），未計政策吸收",
-    "updated": "2026-12-25"
+    "updated": "2026-12-26"
   }
 }
