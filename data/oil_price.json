@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "source": "台灣中油 ListPriceWebService",
   "current": {
     "effective": "2026-11-02",
@@ -27,12 +27,12 @@
     "status": "estimate",
     "week_start": "2027-01-04",
     "trend": "no_change",
-    "index_change_pct": -1.59,
-    "est_yuan": -0.34,
+    "index_change_pct": -2.02,
+    "est_yuan": -0.43,
     "raw_trend": "down",
     "frozen_weeks": 9,
-    "days_known": 1,
+    "days_known": 2,
     "basis": "布蘭特替代杜拜（免費版），未計政策吸收",
-    "updated": "2026-12-29"
+    "updated": "2026-12-30"
   }
 }
